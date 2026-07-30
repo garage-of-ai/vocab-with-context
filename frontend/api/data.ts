@@ -21,31 +21,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  if (req.method === 'GET') {
-    const { blobs } = await list({ prefix: BLOB_PATHNAME, limit: 1 });
-    const blob = blobs.find((item) => item.pathname === BLOB_PATHNAME);
-    if (!blob) {
-      res.status(404).json({ error: 'not_found' });
+  try {
+    if (req.method === 'GET') {
+      const { blobs } = await list({ prefix: BLOB_PATHNAME, limit: 1 });
+      const blob = blobs.find((item) => item.pathname === BLOB_PATHNAME);
+      if (!blob) {
+        res.status(404).json({ error: 'not_found' });
+        return;
+      }
+      // Cache-bust: blob URLs sit behind a CDN, and stale reads defeat cross-device sync.
+      const upstream = await fetch(`${blob.url}?t=${Date.now()}`);
+      const text = await upstream.text();
+      res.status(200).setHeader('Content-Type', 'application/json').send(text);
       return;
     }
-    // Cache-bust: blob URLs sit behind a CDN, and stale reads defeat cross-device sync.
-    const upstream = await fetch(`${blob.url}?t=${Date.now()}`);
-    const text = await upstream.text();
-    res.status(200).setHeader('Content-Type', 'application/json').send(text);
-    return;
-  }
 
-  if (req.method === 'PUT') {
-    const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-    await put(BLOB_PATHNAME, body, {
-      access: 'public',
-      addRandomSuffix: false,
-      contentType: 'application/json',
-      cacheControlMaxAge: 0,
+    if (req.method === 'PUT') {
+      const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+      await put(BLOB_PATHNAME, body, {
+        access: 'public',
+        addRandomSuffix: false,
+        contentType: 'application/json',
+        cacheControlMaxAge: 0,
+      });
+      res.status(200).json({ ok: true });
+      return;
+    }
+
+    res.status(405).json({ error: 'method_not_allowed' });
+  } catch (error) {
+    // Log phía server (xem trong Vercel > Runtime Logs) và trả luôn message ra
+    // cho client để không phải mò log mới biết lý do lỗi 500.
+    console.error('vocab-with-context /api/data:', error);
+    res.status(500).json({
+      error: 'internal_error',
+      message: error instanceof Error ? error.message : String(error),
     });
-    res.status(200).json({ ok: true });
-    return;
   }
-
-  res.status(405).json({ error: 'method_not_allowed' });
 }

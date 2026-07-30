@@ -39,12 +39,22 @@ export interface CloudData {
   collections: Collection[];
 }
 
+/** Lấy message lỗi cụ thể mà api/data.ts trả về, để không phải mò Vercel logs. */
+async function describeError(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: string; error?: string };
+    return body.message ?? body.error ?? `mã ${response.status}`;
+  } catch {
+    return `mã ${response.status}`;
+  }
+}
+
 /** 404 nghĩa là cloud chưa từng được ghi — coi như kho rỗng, không phải lỗi. */
 export async function fetchCloudData(token: string): Promise<CloudData> {
   const response = await authedFetch(token);
   if (response.status === 404) return { entries: [], collections: [] };
   if (response.status === 401) throw new CloudError('Sai mật khẩu.');
-  if (!response.ok) throw new CloudError(`Không tải được dữ liệu (mã ${response.status}).`);
+  if (!response.ok) throw new CloudError(`Không tải được dữ liệu: ${await describeError(response)}`);
 
   const data = parseAppData(await response.json());
   if (!data) throw new CloudError('Dữ liệu trên cloud không đọc được.');
@@ -62,5 +72,5 @@ export async function saveCloudData(
     body: serializeAppData(entries, collections),
   });
   if (response.status === 401) throw new CloudError('Sai mật khẩu.');
-  if (!response.ok) throw new CloudError(`Không lưu được lên cloud (mã ${response.status}).`);
+  if (!response.ok) throw new CloudError(`Không lưu được lên cloud: ${await describeError(response)}`);
 }
