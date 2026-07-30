@@ -79,58 +79,41 @@ async function navigate(path: string) {
   });
 }
 
-console.log('Tự nạp vocab-data.json khi khởi động');
+/** Đợi các promise (fetch giả lập, .then chain của CloudDataProvider) chạy xong rồi mới đọc DOM. */
+async function flush() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+console.log('Cloud backend (giả lập /api/data)');
+let cloud: { entries: unknown[]; collections: unknown[] } = { entries: [], collections: [] };
 {
-  const { bootstrapFromDataFile } = await import('../src/storage/bootstrap');
-  const { serializeAppData } = await import('../src/lib/dataFile');
-  const { makeSampleEntries } = await import('../src/data/sampleEntries');
+  const { saveCloudToken } = await import('../src/lib/cloud');
+  // Đăng nhập sẵn để CloudGate không dừng ở màn hình nhập mật khẩu.
+  saveCloudToken('test-token');
 
-  const seed = makeSampleEntries();
-  let requested: string | null = null;
-
-  function stubFetch(body: string | null) {
-    requested = null;
-    g.fetch = (url: unknown) => {
-      requested = String(url);
-      return Promise.resolve({
-        ok: body !== null,
-        text: () => Promise.resolve(body ?? 'Not found'),
-      } as Response);
-    };
-  }
-
-  // Không có file -> khởi đầu rỗng, không nổ.
-  stubFetch(null);
-  check('không có file -> báo missing', (await bootstrapFromDataFile()).status === 'missing');
-  check('gọi đúng đường dẫn cùng cấp index.html', requested === '/vocab-data.json', requested);
-
-  // Vite dev server trả về index.html cho file không tồn tại.
-  stubFetch('<!doctype html><html></html>');
-  check('trả về HTML thay vì JSON -> báo invalid', (await bootstrapFromDataFile()).status === 'invalid');
-  check('không ghi rác vào localStorage', dom.window.localStorage.getItem('vocab-with-context/entries/v1') === null);
-
-  // Có file hợp lệ -> nạp vào.
-  const cols = [{ id: 'c1', name: 'Từ file', description: '', entryIds: [seed[0].id], createdAt: 'x', updatedAt: 'x' }];
-  stubFetch(serializeAppData(seed, cols));
-  const seeded = await bootstrapFromDataFile();
-  check('file hợp lệ -> nạp vào', seeded.status === 'seeded' && seeded.entryCount === 3, seeded);
-  check('từ vựng vào localStorage', (dom.window.localStorage.getItem('vocab-with-context/entries/v1') ?? '').includes('crumble'));
-  check('bộ sưu tập vào localStorage', (dom.window.localStorage.getItem('vocab-with-context/collections/v1') ?? '').includes('Từ file'));
-
-  // Đã có dữ liệu -> tuyệt đối không ghi đè bằng bản sao trong file.
-  stubFetch(serializeAppData([], []));
-  check('đã có dữ liệu -> bỏ qua file', (await bootstrapFromDataFile()).status === 'skipped');
-  check('không gọi fetch khi đã có dữ liệu', requested === null);
-  check('dữ liệu cũ còn nguyên', (dom.window.localStorage.getItem('vocab-with-context/entries/v1') ?? '').includes('crumble'));
-
-  // Dọn sạch để các phần test dưới đây bắt đầu từ trạng thái rỗng.
-  dom.window.localStorage.clear();
+  g.fetch = ((_url: unknown, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    if (method === 'PUT') {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { entries: unknown[]; collections: unknown[] };
+      cloud = { entries: body.entries, collections: body.collections };
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) } as Response);
+    }
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ version: 1, exportedAt: '', ...cloud }),
+    } as Response);
+  }) as typeof fetch;
 }
 
 const root = createRoot(document.getElementById('root')!);
 await act(async () => {
   root.render(React.createElement(App));
 });
+await flush();
+check('qua khỏi màn đăng nhập cloud', document.querySelectorAll('.tab').length === 5);
 
 console.log('Trang chủ');
 check('render được', text().includes('Vocab with Context'));
@@ -144,8 +127,9 @@ console.log('\nMàn Học — trạng thái rỗng');
 await navigate('/learn');
 check('hiện empty state', text().includes('Bắt đầu từ từ vựng đầu tiên'));
 await click(findByText('button', 'Nạp 3 từ mẫu'), 'Nạp 3 từ mẫu');
+await flush();
 check('có 3 thẻ từ vựng', document.querySelectorAll('.vocab-card').length === 3, document.querySelectorAll('.vocab-card').length);
-check('ghi xuống localStorage', (dom.window.localStorage.getItem('vocab-with-context/entries/v1') ?? '').includes('crumble'));
+check('đã lưu lên cloud', JSON.stringify(cloud.entries).includes('crumble'));
 check('từ mục tiêu được tô đậm', document.querySelector('.vocab-card mark.target')?.textContent === 'crumble');
 
 console.log('\nMàn Học — 5 nút lật mở');
@@ -304,12 +288,13 @@ check('đếm đã chọn 2', text().includes('Đã chọn 2'));
 check('dòng đã tích được tô nền', document.querySelectorAll('.pick-list li.picked').length === 2);
 
 await click(findByText('button', 'Tạo bộ sưu tập'), 'Lưu bộ sưu tập');
+await flush();
 check('lưu xong sang trang chi tiết', /^\/collections\/[^/]+$/.test(dom.window.location.pathname), dom.window.location.pathname);
 const collectionPath = dom.window.location.pathname;
 check('hiện tên bộ sưu tập', text().includes('Bài đọc thiên nhiên'));
 check('hiện mô tả', text().includes('Các từ gặp khi đọc về sông núi.'));
 check('có 2 thẻ từ vựng', document.querySelectorAll('.vocab-card').length === 2, document.querySelectorAll('.vocab-card').length);
-check('ghi xuống localStorage', (dom.window.localStorage.getItem('vocab-with-context/collections/v1') ?? '').includes('Bài đọc thiên nhiên'));
+check('đã lưu lên cloud', JSON.stringify(cloud.collections).includes('Bài đọc thiên nhiên'));
 
 console.log('\nBộ sưu tập — danh sách & lọc');
 await navigate('/collections');
@@ -339,6 +324,7 @@ check('trong bộ sưu tập: nút là "Gỡ khỏi bộ sưu tập"',
   inCollectionHead.textContent?.includes('Gỡ khỏi bộ sưu tập') === true && !inCollectionHead.textContent?.includes('Xoá'));
 await click(inCollectionHead.querySelector('.btn.clay')!, 'Gỡ');
 await click(document.querySelectorAll('.vocab-card')[0].querySelector('.head .btn.clay')!, 'Xác nhận gỡ');
+await flush();
 check('gỡ xong còn 2 từ trong bộ sưu tập', document.querySelectorAll('.vocab-card').length === 2, document.querySelectorAll('.vocab-card').length);
 await navigate('/learn');
 check('từ vựng vẫn còn nguyên ở màn Học', document.querySelectorAll('.vocab-card').length === 3);
@@ -348,13 +334,12 @@ check('từ vựng vẫn còn nguyên ở màn Học', document.querySelectorAll
 const doomedCard = document.querySelectorAll('.vocab-card')[1];
 const doomedId = doomedCard.querySelector<HTMLAnchorElement>('.head a')!.getAttribute('href')!.split('/')[2];
 check('lấy được id của từ sắp xoá', typeof doomedId === 'string' && doomedId.length > 0, doomedId);
-check('từ đó đang nằm trong bộ sưu tập',
-  (dom.window.localStorage.getItem('vocab-with-context/collections/v1') ?? '').includes(doomedId));
+check('từ đó đang nằm trong bộ sưu tập', JSON.stringify(cloud.collections).includes(doomedId));
 await click(doomedCard.querySelector('.head .btn.clay')!, 'Xoá');
 await click(document.querySelectorAll('.vocab-card')[1].querySelector('.head .btn.clay')!, 'Xác nhận xoá');
+await flush();
 check('màn Học còn 2 từ', document.querySelectorAll('.vocab-card').length === 2, document.querySelectorAll('.vocab-card').length);
-check('localStorage đã gỡ id khỏi bộ sưu tập',
-  !(dom.window.localStorage.getItem('vocab-with-context/collections/v1') ?? '').includes(doomedId));
+check('cloud đã gỡ id khỏi bộ sưu tập', !JSON.stringify(cloud.collections).includes(doomedId));
 await navigate(collectionPath);
 check('bộ sưu tập tự gỡ từ đã xoá', document.querySelectorAll('.vocab-card').length === 1, document.querySelectorAll('.vocab-card').length);
 
@@ -378,7 +363,6 @@ console.log('\nTrang Dữ liệu');
 await navigate('/data');
 check('render được', text().includes('Xuất ra file') && text().includes('Nhập từ file'));
 check('đếm đúng số từ vựng', text().includes('2 từ vựng'));
-check('hướng dẫn đặt file cùng cấp', text().includes('vocab-data.json'));
 check('nút xuất bật khi có dữ liệu', findByText<HTMLButtonElement>('button', 'Xuất dữ liệu')?.disabled === false);
 
 console.log('\nCác trang khác');

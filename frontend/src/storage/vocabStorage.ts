@@ -1,62 +1,18 @@
-import type { Collection, VocabEntry } from '../types';
-import { parseCollectionList, parseEntryList } from './schema';
-
 /**
- * Tầng lưu trữ duy nhất của ứng dụng. localStorage là bộ nhớ làm việc; bản
- * sao an toàn nằm ở file JSON (xem `lib/dataFile.ts` và `storage/bootstrap.ts`).
- * Muốn đổi sang IndexedDB hay một API thật thì chỉ cần thay các hàm ở đây.
+ * localStorage giờ chỉ còn giữ bản nháp tạm thời của wizard (để tải lại
+ * trang không mất công nhập) — dữ liệu thật (entries/collections) nằm trên
+ * cloud, xem `lib/cloud.ts` và `store/CloudDataProvider.tsx`.
  */
-export const ENTRIES_KEY = 'vocab-with-context/entries/v1';
-export const COLLECTIONS_KEY = 'vocab-with-context/collections/v1';
 const DRAFT_KEY = 'vocab-with-context/draft/v1';
 
-function readJson(key: string): unknown {
+export function loadRawDraft(): unknown {
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = window.localStorage.getItem(DRAFT_KEY);
     return raw ? (JSON.parse(raw) as unknown) : null;
   } catch (error) {
-    console.error(`Không đọc được ${key} từ localStorage:`, error);
+    console.error('Không đọc được bản nháp:', error);
     return null;
   }
-}
-
-function writeJson(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error(`Không ghi được ${key} vào localStorage:`, error);
-    throw error;
-  }
-}
-
-export function loadEntries(): VocabEntry[] {
-  return parseEntryList(readJson(ENTRIES_KEY));
-}
-
-export function saveEntries(entries: VocabEntry[]): void {
-  writeJson(ENTRIES_KEY, entries);
-}
-
-export function loadCollections(): Collection[] {
-  return parseCollectionList(readJson(COLLECTIONS_KEY));
-}
-
-export function saveCollections(collections: Collection[]): void {
-  writeJson(COLLECTIONS_KEY, collections);
-}
-
-/** Chưa có khoá nào trong localStorage — dùng để quyết định có nạp file mồi hay không. */
-export function isStorageEmpty(): boolean {
-  try {
-    return window.localStorage.getItem(ENTRIES_KEY) === null;
-  } catch {
-    return false;
-  }
-}
-
-/** Bản nháp của wizard, giữ lại để tải lại trang không mất công nhập. */
-export function loadRawDraft(): unknown {
-  return readJson(DRAFT_KEY);
 }
 
 export function saveRawDraft(draft: unknown): void {

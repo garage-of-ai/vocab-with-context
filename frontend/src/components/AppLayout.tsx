@@ -1,4 +1,5 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
+import { saveCloudToken } from '../lib/cloud';
 
 const TABS = [
   { to: '/', label: 'Trang chủ', url: '/', end: true },
@@ -46,8 +47,19 @@ export function AppLayout() {
       <Outlet />
 
       <footer className="site-footer">
-        Dữ liệu được lưu ngay trong trình duyệt này (localStorage) — không gửi đi đâu cả.{' '}
+        Dữ liệu lưu trên cloud — dùng được ở mọi thiết bị.{' '}
         <Link to="/data">Xuất / nhập file sao lưu →</Link>
+        {' · '}
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => {
+            saveCloudToken('');
+            window.location.reload();
+          }}
+        >
+          Đăng xuất
+        </button>
       </footer>
     </div>
   );
