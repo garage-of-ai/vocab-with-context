@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab with Context — Mockup</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <span class="logo"><span class="leaf">🌿</span> Vocab with Context</span>
+    <span class="tagline">Học từ vựng gắn liền với ngữ cảnh</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="inner">
+    <a class="tab active" href="index.html">Trang chủ <span class="url">/</span></a>
+    <a class="tab" href="create.html">Tạo từ vựng <span class="url">/create</span></a>
+    <a class="tab" href="learn.html">Học <span class="url">/learn</span></a>
+    <a class="tab disabled" href="test.html">Kiểm tra <span class="url">/test</span></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <h1>Bộ mockup giao diện</h1>
+  <p class="sub">Đây là bản dựng tĩnh bằng HTML/CSS để duyệt hướng thiết kế trước khi code React + TypeScript.
+     Phong cách: neobrutalism, viền dày, không bo tròn, đổ bóng cứng, bảng màu thiên nhiên pastel, font hệ thống.</p>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">1</span> Tạo từ vựng — wizard 5 bước</h2>
+    <p class="sub" style="margin-bottom:14px">
+      Nhập ngữ cảnh → bôi đậm từ mục tiêu → nghĩa tiếng Việt → từ thay thế → ngữ cảnh thay thế kèm nhãn
+      (dễ hơn / khó hơn / tương đương). Mỗi bước là một màn riêng, có thanh tiến trình phía trên.
+    </p>
+    <a class="btn primary" href="create.html">Xem màn Tạo từ vựng →</a>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">2</span> Học</h2>
+    <p class="sub" style="margin-bottom:14px">
+      Danh sách từ vựng, mỗi thẻ chỉ hiện câu ngữ cảnh với từ mục tiêu được đánh dấu.
+      5 nút để bật/tắt từng phần đã ẩn; nút nào không có dữ liệu thì bị disable.
+    </p>
+    <a class="btn sky" href="learn.html">Xem màn Học →</a>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">3</span> Kiểm tra</h2>
+    <p class="sub" style="margin-bottom:14px">
+      Chưa phát triển ở lần này — tab bị disable, có màn placeholder giải thích.
+    </p>
+    <a class="btn ghost" href="test.html">Xem màn placeholder →</a>
+  </div>
+
+  <div class="notice muted">
+    <strong>Ghi chú điều hướng:</strong> mỗi tab là một route riêng trên thanh địa chỉ
+    (<code>/create</code>, <code>/learn</code>, <code>/test</code>). Các bước trong wizard đi kèm route con
+    <code>/create/step-1</code> … <code>/create/step-5</code> để bấm nút Back của trình duyệt vẫn đúng,
+    còn các thao tác nhỏ như bật/tắt panel trong màn Học thì giữ ở state, không đẩy lên URL.
+  </div>
+
+</div>
+
+<footer class="site-footer">Mockup tĩnh — chưa nối dữ liệu thật.</footer>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học — Vocab with Context</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <span class="logo"><span class="leaf">🌿</span> Vocab with Context</span>
+    <span class="tagline">Học từ vựng gắn liền với ngữ cảnh</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="inner">
+    <a class="tab" href="index.html">Trang chủ <span class="url">/</span></a>
+    <a class="tab" href="create.html">Tạo từ vựng <span class="url">/create</span></a>
+    <a class="tab active" href="learn.html">Học <span class="url">/learn</span></a>
+    <a class="tab disabled" href="test.html">Kiểm tra <span class="url">/test</span></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <h1>Học</h1>
+  <p class="sub">Mỗi thẻ chỉ hiện ngữ cảnh gốc. Bấm từng nút để lật mở phần bạn muốn xem.</p>
+
+  <div class="toolbar">
+    <span class="count">3 từ vựng</span>
+    <input type="text" placeholder="🔍 Tìm từ hoặc ngữ cảnh…">
+    <select>
+      <option>Sắp xếp: Mới nhất</option>
+      <option>Sắp xếp: Cũ nhất</option>
+      <option>Sắp xếp: Ngẫu nhiên</option>
+    </select>
+    <div class="spacer"></div>
+    <a class="btn sm primary" href="create.html">+ Tạo từ vựng</a>
+  </div>
+
+  <!-- ===== Thẻ 1: đầy đủ dữ liệu ===== -->
+  <article class="vocab-card">
+    <div class="head">
+      <span class="idx">#1</span>
+      <span class="word">crumble</span>
+      <div class="spacer"></div>
+      <button class="btn sm ghost">Sửa</button>
+    </div>
+    <div class="body">
+      <div class="sentence">
+        The old bridge was starting to <mark class="target">crumble</mark> after decades of neglect.
+      </div>
+
+      <div class="reveal-row">
+        <button class="btn sun sm"   data-toggle="m1">Hiện nghĩa</button>
+        <button class="btn sm"       data-toggle="s1" style="background:var(--moss)">Hiện từ thay thế</button>
+        <button class="btn sky sm"   data-toggle="e1">Hiện ngữ cảnh khác</button>
+        <button class="btn sm"       data-toggle="ez1" style="background:var(--sage)">Hiện ngữ cảnh dễ hơn</button>
+        <button class="btn clay sm"  data-toggle="h1">Hiện ngữ cảnh khó hơn</button>
+      </div>
+
+      <div class="panel meaning is-hidden" id="m1">
+        <div class="panel-title">Nghĩa tiếng Việt</div>
+        vỡ vụn ra thành từng mảnh nhỏ, thường là do cũ kỹ và xuống cấp dần theo thời gian
+      </div>
+
+      <div class="panel syn is-hidden" id="s1">
+        <div class="panel-title">Từ thay thế</div>
+        <div class="tag-list">
+          <span class="tag">break apart</span><span class="tag">fall to pieces</span>
+          <span class="tag">collapse slowly</span><span class="tag">decay</span>
+        </div>
+      </div>
+
+      <div class="panel ctx is-hidden" id="e1">
+        <div class="panel-title">Ngữ cảnh tương đương</div>
+        <ul><li>Parts of the cliff have begun to <strong>crumble</strong> into the sea.</li></ul>
+      </div>
+
+      <div class="panel easier is-hidden" id="ez1">
+        <div class="panel-title">Ngữ cảnh dễ hơn</div>
+        <ul>
+          <li>The cookie <strong>crumbled</strong> in my hand.</li>
+          <li>Old bread <strong>crumbles</strong> when you cut it.</li>
+        </ul>
+      </div>
+
+      <div class="panel harder is-hidden" id="h1">
+        <div class="panel-title">Ngữ cảnh khó hơn</div>
+        <ul><li>Public confidence in the institution began to <strong>crumble</strong> long before the scandal broke.</li></ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ===== Thẻ 2: thiếu ngữ cảnh khó hơn + không có từ thay thế ===== -->
+  <article class="vocab-card">
+    <div class="head">
+      <span class="idx">#2</span>
+      <span class="word">meander</span>
+      <div class="spacer"></div>
+      <button class="btn sm ghost">Sửa</button>
+    </div>
+    <div class="body">
+      <div class="sentence">
+        The stream <mark class="target">meanders</mark> gently through the meadow before reaching the lake.
+      </div>
+
+      <div class="reveal-row">
+        <button class="btn sun sm"  data-toggle="m2">Hiện nghĩa</button>
+        <button class="btn sm is-disabled" disabled>Hiện từ thay thế</button>
+        <button class="btn sky sm"  data-toggle="e2">Hiện ngữ cảnh khác</button>
+        <button class="btn sm"      data-toggle="ez2" style="background:var(--sage)">Hiện ngữ cảnh dễ hơn</button>
+        <button class="btn sm is-disabled" disabled>Hiện ngữ cảnh khó hơn</button>
+      </div>
+
+      <div class="panel meaning is-hidden" id="m2">
+        <div class="panel-title">Nghĩa tiếng Việt</div>
+        uốn lượn quanh co, chảy/đi theo đường vòng vèo chứ không thẳng
+      </div>
+      <div class="panel ctx is-hidden" id="e2">
+        <div class="panel-title">Ngữ cảnh tương đương</div>
+        <ul><li>The path <strong>meanders</strong> along the edge of the forest.</li></ul>
+      </div>
+      <div class="panel easier is-hidden" id="ez2">
+        <div class="panel-title">Ngữ cảnh dễ hơn</div>
+        <ul><li>The river <strong>meanders</strong> slowly.</li></ul>
+      </div>
+
+      <p class="mock-note">Nút bị disable = chưa nhập dữ liệu cho phần đó.</p>
+    </div>
+  </article>
+
+  <!-- ===== Thẻ 3: chỉ có nghĩa ===== -->
+  <article class="vocab-card">
+    <div class="head">
+      <span class="idx">#3</span>
+      <span class="word">brittle</span>
+      <div class="spacer"></div>
+      <button class="btn sm ghost">Sửa</button>
+    </div>
+    <div class="body">
+      <div class="sentence">
+        Winter leaves the branches dry and <mark class="target">brittle</mark>, snapping at the slightest touch.
+      </div>
+
+      <div class="reveal-row">
+        <button class="btn sun sm" data-toggle="m3">Hiện nghĩa</button>
+        <button class="btn sm is-disabled" disabled>Hiện từ thay thế</button>
+        <button class="btn sm is-disabled" disabled>Hiện ngữ cảnh khác</button>
+        <button class="btn sm is-disabled" disabled>Hiện ngữ cảnh dễ hơn</button>
+        <button class="btn sm is-disabled" disabled>Hiện ngữ cảnh khó hơn</button>
+      </div>
+
+      <div class="panel meaning is-hidden" id="m3">
+        <div class="panel-title">Nghĩa tiếng Việt</div>
+        giòn, dễ gãy vụn khi bị tác động — thường vì khô hoặc thiếu độ dẻo
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<footer class="site-footer">Mockup tĩnh — các nút "Hiện…" hoạt động được để bạn thử cảm giác lật mở.</footer>
+
+<script>
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-toggle]');
+    if (!btn) return;
+    var panel = document.getElementById(btn.dataset.toggle);
+    var hidden = panel.classList.toggle('is-hidden');
+    btn.textContent = (hidden ? 'Hiện' : 'Ẩn') + btn.textContent.slice(btn.textContent.indexOf(' '));
+  });
+</script>
+</body>
+</html>

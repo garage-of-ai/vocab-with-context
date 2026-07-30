@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo từ vựng — Vocab with Context</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <span class="logo"><span class="leaf">🌿</span> Vocab with Context</span>
+    <span class="tagline">Học từ vựng gắn liền với ngữ cảnh</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="inner">
+    <a class="tab" href="index.html">Trang chủ <span class="url">/</span></a>
+    <a class="tab active" href="create.html">Tạo từ vựng <span class="url">/create</span></a>
+    <a class="tab" href="learn.html">Học <span class="url">/learn</span></a>
+    <a class="tab disabled" href="test.html">Kiểm tra <span class="url">/test</span></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <h1>Tạo từ vựng mới</h1>
+  <p class="sub">Một "từ vựng" gồm: ngữ cảnh gốc + từ mục tiêu + nghĩa + từ thay thế + các ngữ cảnh thay thế.</p>
+
+  <!-- Stepper: bấm để xem từng bước trong mockup -->
+  <div class="stepper" id="stepper">
+    <div class="step-chip current" data-go="1"><span class="dot">1</span> Ngữ cảnh</div>
+    <div class="step-chip todo"    data-go="2"><span class="dot">2</span> Từ mục tiêu</div>
+    <div class="step-chip todo"    data-go="3"><span class="dot">3</span> Nghĩa tiếng Việt</div>
+    <div class="step-chip todo"    data-go="4"><span class="dot">4</span> Từ thay thế</div>
+    <div class="step-chip todo"    data-go="5"><span class="dot">5</span> Ngữ cảnh thay thế</div>
+    <div class="step-chip todo"    data-go="6"><span class="dot">✓</span> Xem lại</div>
+  </div>
+
+  <!-- ============ BƯỚC 1 ============ -->
+  <section class="card step" data-step="1">
+    <h2 class="card-title"><span class="num">1</span> Điền ngữ cảnh</h2>
+    <label class="field">
+      <span class="lbl">Câu văn / đoạn ngữ cảnh chứa từ cần học</span>
+      <span class="hint">Chép nguyên câu bạn gặp — càng tự nhiên càng dễ nhớ.</span>
+      <textarea placeholder="Ví dụ: The old bridge was starting to crumble after decades of neglect.">The old bridge was starting to crumble after decades of neglect.</textarea>
+    </label>
+    <label class="field">
+      <span class="lbl">Nguồn <span style="font-weight:500;color:var(--ink-soft)">(không bắt buộc)</span></span>
+      <input type="text" placeholder="Sách / phim / bài báo…" value="BBC Learning English — 12/07">
+    </label>
+    <div class="btn-row end">
+      <a class="btn ghost" href="learn.html">Huỷ</a>
+      <button class="btn primary" data-go="2">Tiếp tục →</button>
+    </div>
+    <p class="mock-note">Route: <code>/create/step-1</code></p>
+  </section>
+
+  <!-- ============ BƯỚC 2 ============ -->
+  <section class="card step is-hidden" data-step="2">
+    <h2 class="card-title"><span class="num">2</span> Bôi đậm từ mục tiêu</h2>
+    <p class="sub">Kéo chuột chọn phần từ cần học ngay trong câu bên dưới. Vùng được chọn sẽ tô vàng và viền đen.</p>
+
+    <div class="sentence selectable">
+      The old bridge was starting to <mark class="target">crumble</mark> after decades of neglect.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn sun sm">✎ Chọn lại</button>
+      <button class="btn ghost sm">↺ Xoá đánh dấu</button>
+      <div class="spacer"></div>
+      <span class="tag">Từ mục tiêu: <strong>crumble</strong></span>
+    </div>
+
+    <div class="btn-row end" style="margin-top:22px">
+      <button class="btn ghost" data-go="1">← Quay lại</button>
+      <button class="btn primary" data-go="3">Tiếp tục →</button>
+    </div>
+    <p class="mock-note">Route: <code>/create/step-2</code> — lưu vị trí start/end ký tự, không lưu HTML.</p>
+  </section>
+
+  <!-- ============ BƯỚC 3 ============ -->
+  <section class="card step is-hidden" data-step="3">
+    <h2 class="card-title"><span class="num">3</span> Nghĩa tiếng Việt</h2>
+
+    <div class="sentence" style="margin-bottom:18px">
+      The old bridge was starting to <mark class="target">crumble</mark> after decades of neglect.
+    </div>
+
+    <label class="field">
+      <span class="lbl">Nghĩa bạn đã tra được</span>
+      <span class="hint">Có thể viết cả câu giải thích, không nhất thiết phải gói vào một từ.</span>
+      <textarea placeholder="Ví dụ: vỡ vụn / mục nát dần ra thành từng mảnh nhỏ…">vỡ vụn ra thành từng mảnh nhỏ, thường là do cũ kỹ và xuống cấp dần theo thời gian</textarea>
+    </label>
+
+    <div class="btn-row end">
+      <button class="btn ghost" data-go="2">← Quay lại</button>
+      <button class="btn primary" data-go="4">Tiếp tục →</button>
+    </div>
+    <p class="mock-note">Route: <code>/create/step-3</code></p>
+  </section>
+
+  <!-- ============ BƯỚC 4 ============ -->
+  <section class="card step is-hidden" data-step="4">
+    <h2 class="card-title"><span class="num">4</span> Từ thay thế</h2>
+    <p class="sub">Những từ gần tương đương mà bạn <em>đã hiểu từ trước</em> — đây là chiếc cầu nối tới từ mới.</p>
+
+    <label class="field">
+      <span class="lbl">Thêm từ thay thế</span>
+      <span class="hint">Gõ xong nhấn Enter để thêm.</span>
+      <input type="text" placeholder="break apart, fall to pieces, decay…">
+    </label>
+
+    <div class="tag-list">
+      <span class="tag">break apart <span class="x">×</span></span>
+      <span class="tag">fall to pieces <span class="x">×</span></span>
+      <span class="tag">collapse slowly <span class="x">×</span></span>
+      <span class="tag">decay <span class="x">×</span></span>
+    </div>
+
+    <div class="btn-row end" style="margin-top:24px">
+      <button class="btn ghost" data-go="3">← Quay lại</button>
+      <button class="btn sun" data-go="5">Bỏ qua bước này</button>
+      <button class="btn primary" data-go="5">Tiếp tục →</button>
+    </div>
+    <p class="mock-note">Route: <code>/create/step-4</code></p>
+  </section>
+
+  <!-- ============ BƯỚC 5 ============ -->
+  <section class="card step is-hidden" data-step="5">
+    <h2 class="card-title"><span class="num">5</span> Ngữ cảnh thay thế</h2>
+    <p class="sub">Câu khác cũng chứa từ này với đúng nghĩa đó, kèm nhãn độ khó so với câu gốc.</p>
+
+    <label class="field">
+      <span class="lbl">Câu ngữ cảnh khác</span>
+      <textarea placeholder="Ví dụ: The cookie crumbled in my hand."></textarea>
+    </label>
+
+    <div class="field">
+      <span class="lbl">Nhãn độ khó</span>
+      <div class="radio-row">
+        <input type="radio" name="lvl" id="lv1" checked><label for="lv1">🟢 Dễ hơn</label>
+        <input type="radio" name="lvl" id="lv2"><label for="lv2">🔵 Tương đương</label>
+        <input type="radio" name="lvl" id="lv3"><label for="lv3">🟠 Khó hơn</label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn sky">+ Thêm ngữ cảnh này</button>
+    </div>
+
+    <h3 style="font-size:15px;margin:26px 0 10px">Đã thêm (3)</h3>
+
+    <div class="card tight" style="box-shadow:var(--shadow-xs);margin-bottom:10px">
+      <span class="badge easier">Dễ hơn</span>
+      <p style="margin:8px 0 0">The cookie <strong>crumbled</strong> in my hand.</p>
+      <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost">Sửa</button><button class="btn sm clay">Xoá</button></div>
+    </div>
+
+    <div class="card tight" style="box-shadow:var(--shadow-xs);margin-bottom:10px">
+      <span class="badge equal">Tương đương</span>
+      <p style="margin:8px 0 0">Parts of the cliff have begun to <strong>crumble</strong> into the sea.</p>
+      <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost">Sửa</button><button class="btn sm clay">Xoá</button></div>
+    </div>
+
+    <div class="card tight" style="box-shadow:var(--shadow-xs)">
+      <span class="badge harder">Khó hơn</span>
+      <p style="margin:8px 0 0">Public confidence in the institution began to <strong>crumble</strong> long before the scandal broke.</p>
+      <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost">Sửa</button><button class="btn sm clay">Xoá</button></div>
+    </div>
+
+    <div class="btn-row end" style="margin-top:24px">
+      <button class="btn ghost" data-go="4">← Quay lại</button>
+      <button class="btn primary" data-go="6">Xem lại →</button>
+    </div>
+    <p class="mock-note">Route: <code>/create/step-5</code></p>
+  </section>
+
+  <!-- ============ XEM LẠI ============ -->
+  <section class="card step is-hidden" data-step="6">
+    <h2 class="card-title"><span class="num">✓</span> Xem lại trước khi lưu</h2>
+
+    <div class="sentence" style="margin-bottom:18px">
+      The old bridge was starting to <mark class="target">crumble</mark> after decades of neglect.
+    </div>
+
+    <div class="panel meaning">
+      <div class="panel-title">Nghĩa tiếng Việt</div>
+      vỡ vụn ra thành từng mảnh nhỏ, thường là do cũ kỹ và xuống cấp dần theo thời gian
+    </div>
+
+    <div class="panel syn">
+      <div class="panel-title">Từ thay thế</div>
+      <div class="tag-list">
+        <span class="tag">break apart</span><span class="tag">fall to pieces</span>
+        <span class="tag">collapse slowly</span><span class="tag">decay</span>
+      </div>
+    </div>
+
+    <div class="panel ctx">
+      <div class="panel-title">Ngữ cảnh thay thế (3)</div>
+      <ul>
+        <li><span class="badge easier">Dễ hơn</span> The cookie <strong>crumbled</strong> in my hand.</li>
+        <li><span class="badge equal">Tương đương</span> Parts of the cliff have begun to <strong>crumble</strong> into the sea.</li>
+        <li><span class="badge harder">Khó hơn</span> Public confidence in the institution began to <strong>crumble</strong> long before the scandal broke.</li>
+      </ul>
+    </div>
+
+    <div class="btn-row end" style="margin-top:24px">
+      <button class="btn ghost" data-go="5">← Quay lại</button>
+      <a class="btn primary" href="learn.html">💾 Lưu từ vựng</a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">Mockup tĩnh — bấm vào các bước trên thanh tiến trình để xem từng màn.</footer>
+
+<script>
+  function goStep(n) {
+    document.querySelectorAll('.step').forEach(function (s) {
+      s.classList.toggle('is-hidden', s.dataset.step !== String(n));
+    });
+    document.querySelectorAll('#stepper .step-chip').forEach(function (c) {
+      var i = Number(c.dataset.go);
+      c.className = 'step-chip ' + (i < n ? 'done' : i === n ? 'current' : 'todo');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-go]');
+    if (el) goStep(Number(el.dataset.go));
+  });
+</script>
+</body>
+</html>
