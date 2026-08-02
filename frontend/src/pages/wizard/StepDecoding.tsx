@@ -27,7 +27,7 @@ export function StepDecoding({ draft, onPatch, onNext, onBack }: Props) {
     setCards(
       exists
         ? draft.decodings.map((item) => (item.id === id ? { ...item, text } : item))
-        : [{ id: newId(), text }],
+        : [{ id, text }],
     );
   }
 

@@ -72,7 +72,7 @@ export function sortEntries(entries: VocabEntry[], options: SortOptions): VocabE
   return result;
 }
 
-export const PAGE_SIZE = 100;
+export const PAGE_SIZE = 20;
 
 export function pageCountOf(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
