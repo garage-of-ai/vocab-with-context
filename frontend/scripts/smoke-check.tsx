@@ -23,6 +23,8 @@ g.requestAnimationFrame = (cb: FrameRequestCallback) => setTimeout(() => cb(Date
 g.cancelAnimationFrame = (id: number) => clearTimeout(id);
 g.IS_REACT_ACT_ENVIRONMENT = true;
 dom.window.scrollTo = () => {};
+// jsdom chưa có scrollIntoView — VocabList dùng nó để cuộn về thẻ vừa sửa.
+dom.window.HTMLElement.prototype.scrollIntoView = () => {};
 
 const { createRoot } = await import('react-dom/client');
 const { act } = await import('react');
@@ -93,18 +95,26 @@ let cloud: { entries: unknown[]; collections: unknown[] } = { entries: [], colle
   // Đăng nhập sẵn để CloudGate không dừng ở màn hình nhập mật khẩu.
   saveCloudToken('test-token');
 
+  const jsonHeaders = { get: (name: string) => (name === 'content-type' ? 'application/json' : null) };
+
   g.fetch = ((_url: unknown, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
     if (method === 'PUT') {
       const body = JSON.parse(String(init?.body ?? '{}')) as { entries: unknown[]; collections: unknown[] };
       cloud = { entries: body.entries, collections: body.collections };
-      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) } as Response);
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: jsonHeaders,
+        json: () => Promise.resolve({ ok: true }),
+      } as unknown as Response);
     }
     return Promise.resolve({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ version: 1, exportedAt: '', ...cloud }),
-    } as Response);
+      headers: jsonHeaders,
+      json: () => Promise.resolve({ version: 2, exportedAt: '', ...cloud }),
+    } as unknown as Response);
   }) as typeof fetch;
 }
 
@@ -134,7 +144,9 @@ check('từ mục tiêu được tô đậm', document.querySelector('.vocab-car
 
 console.log('\nMàn Học — 5 nút lật mở');
 const firstCard = document.querySelectorAll('.vocab-card')[0];
-const buttons = [...firstCard.querySelectorAll('.reveal-row button')] as HTMLButtonElement[];
+const revealButtons = (card: Element) =>
+  [...card.querySelectorAll('.reveal-row button')] as HTMLButtonElement[];
+const buttons = revealButtons(firstCard);
 check('đúng 5 nút', buttons.length === 5);
 check('nhãn nút đúng thứ tự', buttons.map((b) => b.textContent).join('|') ===
   'Hiện giải mã|Hiện từ thay thế|Hiện ngữ cảnh khác|Hiện ngữ cảnh dễ hơn|Hiện ngữ cảnh khó hơn',
@@ -142,7 +154,12 @@ check('nhãn nút đúng thứ tự', buttons.map((b) => b.textContent).join('|'
 check('chưa bấm thì không lộ nội dung', !firstCard.textContent?.includes('vỡ vụn'));
 await click(buttons[0], 'Hiện giải mã');
 check('bấm -> hiện giải mã', firstCard.textContent?.includes('vỡ vụn') === true);
-check('nhãn đổi thành Ẩn', (firstCard.querySelectorAll('.reveal-row button')[0].textContent ?? '') === 'Ẩn giải mã');
+check('nhãn đổi thành Ẩn', (revealButtons(firstCard)[0].textContent ?? '') === 'Ẩn giải mã');
+check('nhiều thẻ giải mã hiện đủ',
+  firstCard.querySelectorAll('.panel.meaning .rich-text').length === 2,
+  firstCard.querySelectorAll('.panel.meaning .rich-text').length);
+check('tiêu đề panel đếm số thẻ', firstCard.querySelector('.panel.meaning .panel-title')?.textContent === 'Giải mã (2 thẻ)',
+  firstCard.querySelector('.panel.meaning .panel-title')?.textContent);
 
 console.log('\nMarkup ** ** khi hiển thị');
 const meaningPanel = firstCard.querySelector('.panel.meaning .rich-text')!;
@@ -151,26 +168,90 @@ check('phần bọc ** ** thành in đậm', meaningPanel.querySelector('strong'
   meaningPanel.querySelector('strong')?.textContent);
 check('giữ nguyên xuống dòng', (meaningPanel.textContent ?? '').includes('\n'));
 
-await click(firstCard.querySelectorAll('.reveal-row button')[2], 'Hiện ngữ cảnh khác');
+await click(revealButtons(firstCard)[2], 'Hiện ngữ cảnh khác');
 const altItem = firstCard.querySelector('.panel.ctx li .rich-text')!;
 check('ngữ cảnh thay thế: không lộ dấu **', !(altItem.textContent ?? '').includes('**'));
 check('ngữ cảnh thay thế: in đậm đúng chỗ người dùng bọc', altItem.querySelector('strong')?.textContent === 'crumble',
   altItem.querySelector('strong')?.textContent);
-await click(firstCard.querySelectorAll('.reveal-row button')[2], 'Ẩn ngữ cảnh khác');
+await click(revealButtons(firstCard)[2], 'Ẩn ngữ cảnh khác');
 
-await click(firstCard.querySelectorAll('.reveal-row button')[0], 'Ẩn giải mã');
+await click(revealButtons(firstCard)[0], 'Ẩn giải mã');
 check('bấm lại -> ẩn đi', !firstCard.textContent?.includes('vỡ vụn'));
 
 const thirdCard = document.querySelectorAll('.vocab-card')[2];
-const thirdButtons = [...thirdCard.querySelectorAll('.reveal-row button')] as HTMLButtonElement[];
+const thirdButtons = revealButtons(thirdCard);
 check('thẻ thiếu dữ liệu -> 4 nút bị disable', thirdButtons.filter((b) => b.disabled).length === 4,
   thirdButtons.map((b) => b.disabled).join(','));
 check('nút giải mã vẫn bật', thirdButtons[0].disabled === false);
 
 const secondCard = document.querySelectorAll('.vocab-card')[1];
-const secondButtons = [...secondCard.querySelectorAll('.reveal-row button')] as HTMLButtonElement[];
+const secondButtons = revealButtons(secondCard);
 check('thẻ 2: từ thay thế disable, ngữ cảnh khác bật',
   secondButtons[1].disabled === true && secondButtons[2].disabled === false && secondButtons[4].disabled === true);
+
+console.log('\nPhân loại, nhiều vùng bôi đậm & đánh dấu khó nhớ');
+check('thẻ 1 có badge phân loại', firstCard.querySelector('.badge.cat-action')?.textContent === 'Hành động',
+  firstCard.querySelector('.badge')?.textContent);
+check('thẻ 2 tô đậm 2 vùng', secondCard.querySelectorAll('mark.target').length === 2,
+  secondCard.querySelectorAll('mark.target').length);
+check('thẻ 2: tiêu đề ghép 2 vùng', secondCard.querySelector('.word')?.textContent === 'meanders gently',
+  secondCard.querySelector('.word')?.textContent);
+
+const markBtn = (card: Element) => card.querySelector('.mark-btn') as HTMLButtonElement;
+const markOf = (index: number) =>
+  markBtn(document.querySelectorAll('.vocab-card')[index]).getAttribute('data-mark');
+check('nút đánh dấu nằm ở head, sát mép phải',
+  firstCard.querySelector('.head > *:last-child')?.classList.contains('mark-btn') === true,
+  firstCard.querySelector('.head > *:last-child')?.className);
+check('nút đánh dấu chỉ có icon, không có chữ',
+  (markBtn(firstCard).textContent ?? '') === '' && markBtn(firstCard).querySelector('svg') !== null,
+  markBtn(firstCard).textContent);
+check('vẫn đọc được bằng trình đọc màn hình',
+  markBtn(firstCard).getAttribute('aria-label')?.includes('Bình thường') === true,
+  markBtn(firstCard).getAttribute('aria-label'));
+check('mặc định là Bình thường', markOf(0) === 'none');
+await click(markBtn(document.querySelectorAll('.vocab-card')[0]), 'Đánh dấu lần 1');
+await flush();
+check('bấm 1 lần -> Cần nhớ', markOf(0) === 'need', markOf(0));
+await click(markBtn(document.querySelectorAll('.vocab-card')[0]), 'Đánh dấu lần 2');
+await flush();
+check('bấm 2 lần -> Khó nhớ', markOf(0) === 'hard', markOf(0));
+check('đã lưu mức đánh dấu lên cloud', JSON.stringify(cloud.entries).includes('"mark":"hard"'));
+await click(markBtn(document.querySelectorAll('.vocab-card')[0]), 'Đánh dấu lần 3');
+await flush();
+check('bấm 3 lần -> quay về Bình thường', markOf(0) === 'none', markOf(0));
+
+console.log('\nGhim từ khó nhớ lên đầu');
+// Đánh dấu "Khó nhớ" cho thẻ cuối rồi bật ghim: thẻ đó phải nhảy lên đầu.
+await click(markBtn(document.querySelectorAll('.vocab-card')[2]), 'Đánh dấu thẻ 3 lần 1');
+await flush();
+await click(markBtn(document.querySelectorAll('.vocab-card')[2]), 'Đánh dấu thẻ 3 lần 2');
+await flush();
+check('thẻ 3 đang là Khó nhớ', markOf(2) === 'hard', markOf(2));
+await click(findByText('button', '📌 Ghim từ khó nhớ'), 'Bật ghim');
+check('ghim ghi vào URL', dom.window.location.search.includes('pin=1'), dom.window.location.search);
+check('từ khó nhớ nhảy lên đầu', document.querySelector('.vocab-card .word')?.textContent === 'brittle',
+  document.querySelector('.vocab-card .word')?.textContent);
+await click(findByText('button', '📌 Ghim từ khó nhớ'), 'Tắt ghim');
+check('tắt ghim -> về thứ tự cũ', document.querySelector('.vocab-card .word')?.textContent === 'crumble');
+
+console.log('\nSắp xếp');
+const sortSelect = document.querySelector('.toolbar select') as HTMLSelectElement;
+check('có đủ 5 kiểu sắp xếp', sortSelect.querySelectorAll('option').length === 5, sortSelect.querySelectorAll('option').length);
+await act(async () => {
+  const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, 'value')!.set!;
+  setter.call(sortSelect, 'az');
+  sortSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+});
+check('A → Z: brittle đứng đầu', document.querySelector('.vocab-card .word')?.textContent === 'brittle',
+  document.querySelector('.vocab-card .word')?.textContent);
+check('kiểu sắp xếp ghi vào URL', dom.window.location.search.includes('sort=az'));
+await act(async () => {
+  const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, 'value')!.set!;
+  setter.call(sortSelect, 'newest');
+  sortSelect.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+});
+check('về Mới nhất', document.querySelector('.vocab-card .word')?.textContent === 'crumble');
 
 console.log('\nTìm kiếm & sắp xếp');
 const search = document.querySelector('.toolbar input') as HTMLInputElement;
@@ -196,6 +277,21 @@ const textarea = document.querySelector('textarea') as HTMLTextAreaElement;
 await type(textarea, 'The cliff began to erode after the storm.');
 check('nhập xong -> mở khoá nút Tiếp tục', nextBtn()?.disabled === false);
 check('lưu bản nháp', (dom.window.localStorage.getItem('vocab-with-context/draft/v1') ?? '').includes('erode'));
+check('chưa bôi đậm -> chưa lưu nhanh được', findByText<HTMLButtonElement>('button', 'Lưu từ vựng ngay')?.disabled === true);
+
+const categoryRadios = () =>
+  [...document.querySelectorAll('.radio-row input[type="radio"]')] as HTMLInputElement[];
+const categoryLabels = () =>
+  [...document.querySelectorAll('.radio-row label')].map((el) => el.textContent);
+check('phân loại là nút bấm chọn, không phải dropdown', document.querySelector('.card select') === null);
+check('có 6 phương án phân loại', categoryRadios().length === 6, categoryRadios().length);
+check('đủ tên 6 phân loại',
+  categoryLabels().join('|') === 'Chung|Đối tượng|Thuộc tính|Thuộc tính phụ|Hành động|Thành ngữ',
+  categoryLabels().join('|'));
+check('mặc định là "chung"', categoryRadios()[0].checked === true);
+await click(categoryRadios()[5], 'Chọn phân loại Thành ngữ');
+check('chọn được phân loại khác', categoryRadios()[5].checked === true && categoryRadios()[0].checked === false);
+
 await click(nextBtn(), 'Tiếp tục (1→2)');
 check('sang bước 2', dom.window.location.pathname === '/create/step-2' && text().includes('Bôi đậm từ mục tiêu'));
 check('bước 2: chưa chọn -> khoá Tiếp tục', nextBtn()?.disabled === true);
@@ -215,12 +311,59 @@ await act(async () => {
 });
 check('bôi đậm -> nhận đúng từ', document.querySelector('mark.target')?.textContent === 'erode',
   document.querySelector('mark.target')?.textContent);
-check('hiện chip từ mục tiêu', text().includes('Từ mục tiêu:'));
+check('hiện chip từ mục tiêu', text().includes('Đã đánh dấu 1 vùng'));
 check('mở khoá Tiếp tục', nextBtn()?.disabled === false);
+
+const titleInput = () => document.querySelector('.card input[type="text"]') as HTMLInputElement;
+check('tiêu đề được điền tự động', titleInput().value === 'erode', titleInput().value);
+check('nút lưu nhanh đã bật', findByText<HTMLButtonElement>('button', 'Lưu từ vựng ngay')?.disabled === false);
+
+// Bôi thêm vùng thứ hai: tiêu đề tự động phải ghép cả hai theo thứ tự trong câu.
+const sentence = 'The cliff began to erode after the storm.';
+async function mark(word: string) {
+  const el = document.querySelector('.sentence.selectable') as HTMLElement;
+  const walker = document.createTreeWalker(el, dom.window.NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  let offset = 0;
+  const at = sentence.indexOf(word);
+  while (node) {
+    const length = node.textContent?.length ?? 0;
+    if (at >= offset && at + word.length <= offset + length) break;
+    offset += length;
+    node = walker.nextNode();
+  }
+  const r = document.createRange();
+  r.setStart(node!, at - offset);
+  r.setEnd(node!, at - offset + word.length);
+  const sel = dom.window.getSelection()!;
+  sel.removeAllRanges();
+  sel.addRange(r);
+  await act(async () => {
+    el.dispatchEvent(new dom.window.MouseEvent('mouseup', { bubbles: true }));
+  });
+}
+await mark('cliff');
+check('bôi được vùng thứ hai', document.querySelectorAll('mark.target').length === 2,
+  document.querySelectorAll('mark.target').length);
+check('tiêu đề tự ghép theo thứ tự trong câu', titleInput().value === 'cliff erode', titleInput().value);
+await type(titleInput(), 'erode (tự đặt)');
+await mark('storm');
+check('đã sửa tiêu đề tay -> không bị ghi đè', titleInput().value === 'erode (tự đặt)', titleInput().value);
+await click(findByText('button', 'Dùng lại tiêu đề tự động'), 'Dùng lại tiêu đề tự động');
+check('quay lại tiêu đề tự động', titleInput().value === 'cliff erode storm', titleInput().value);
+await mark('cliff');
+await mark('storm');
+check('bôi lại vùng cũ -> gỡ đánh dấu', document.querySelectorAll('mark.target').length === 1);
+check('tiêu đề rút lại theo', titleInput().value === 'erode', titleInput().value);
 
 await click(nextBtn(), 'Tiếp tục (2→3)');
 check('sang bước 3 — tên gọi là "Giải mã"', text().includes('Giải mã') && !text().includes('Nghĩa tiếng Việt'));
+check('bước 3 không bắt buộc -> Tiếp tục vẫn bật', nextBtn()?.disabled === false);
 await type(document.querySelector('textarea') as HTMLTextAreaElement, 'bị bào mòn dần');
+await click(findByText('button', '+ Thêm thẻ giải mã'), 'Thêm thẻ giải mã');
+check('có 2 ô giải mã', document.querySelectorAll('.card textarea').length === 2,
+  document.querySelectorAll('.card textarea').length);
+await type([...document.querySelectorAll('.card textarea')][1] as HTMLTextAreaElement, 'nghĩa bóng: mất dần uy tín');
 await click(nextBtn(), 'Tiếp tục (3→4)');
 check('sang bước 4', dom.window.location.pathname === '/create/step-4' && text().includes('Từ thay thế'));
 
@@ -242,21 +385,31 @@ await click(findByText('button', 'Lưu từ vựng'), 'Lưu');
 check('lưu xong về /learn', dom.window.location.pathname === '/learn', dom.window.location.pathname);
 check('có 4 thẻ', document.querySelectorAll('.vocab-card').length === 4);
 check('từ mới đứng đầu', document.querySelector('.vocab-card .word')?.textContent === 'erode');
+check('badge phân loại theo lựa chọn ở bước 1',
+  document.querySelector('.vocab-card .badge.cat-idiom')?.textContent === 'Thành ngữ',
+  document.querySelector('.vocab-card .badge')?.textContent);
+check('cuộn tới đúng thẻ vừa tạo', dom.window.location.hash.startsWith('#e-'), dom.window.location.hash);
 check('bản nháp đã được xoá', dom.window.localStorage.getItem('vocab-with-context/draft/v1') === null);
 
 console.log('\nSửa & xoá');
-await click(document.querySelector('.vocab-card .head a'), 'Sửa');
+const editedLink = document.querySelector('.vocab-card .head a') as HTMLAnchorElement;
+const editedId = editedLink.getAttribute('href')!.split('/')[2];
+check('link Sửa mang theo chỗ quay về', editedLink.getAttribute('href')!.includes(`back=${encodeURIComponent('/learn#e-')}`),
+  editedLink.getAttribute('href'));
+await click(editedLink, 'Sửa');
 check('vào trang sửa', dom.window.location.pathname.includes('/edit/step-1') && text().includes('Sửa từ vựng'));
 check('điền sẵn ngữ cảnh cũ', (document.querySelector('textarea') as HTMLTextAreaElement).value.includes('erode'));
 check('sửa thì các bước đều mở khoá', [...document.querySelectorAll('.step-chip')].every((c) => !(c as HTMLButtonElement).disabled));
 await click([...document.querySelectorAll('.step-chip')][2], 'Chip bước 3');
 check('nhảy thẳng tới bước 3', dom.window.location.pathname.includes('/edit/step-3'));
-await type(document.querySelector('textarea') as HTMLTextAreaElement, 'bị bào mòn dần theo thời gian');
-await click(findByText('button', 'Xem lại') ?? findByText('button', 'Tiếp tục'), 'tới bước 4');
-await navigate(dom.window.location.pathname.replace(/step-\d/, 'review'));
-await click(findByText('button', 'Lưu thay đổi'), 'Lưu thay đổi');
-check('lưu sửa xong về /learn', dom.window.location.pathname === '/learn');
-await click([...document.querySelectorAll('.vocab-card')][0].querySelectorAll('.reveal-row button')[0], 'Hiện giải mã');
+check('giữ tham số quay về khi chuyển bước', dom.window.location.search.includes('back='), dom.window.location.search);
+check('điền sẵn 2 thẻ giải mã', document.querySelectorAll('.card textarea').length === 2,
+  document.querySelectorAll('.card textarea').length);
+await type(document.querySelector('.card textarea') as HTMLTextAreaElement, 'bị bào mòn dần theo thời gian');
+await click(findByText('button', 'Lưu thay đổi ngay'), 'Lưu nhanh');
+check('lưu nhanh xong về đúng màn Học', dom.window.location.pathname === '/learn', dom.window.location.pathname);
+check('quay về đúng vị trí từ vừa sửa', dom.window.location.hash === `#e-${editedId}`, dom.window.location.hash);
+await click(revealButtons(document.querySelectorAll('.vocab-card')[0])[0], 'Hiện giải mã');
 check('nội dung đã cập nhật', text().includes('bị bào mòn dần theo thời gian'));
 
 const firstHead = () => document.querySelectorAll('.vocab-card')[0].querySelector('.head')!;

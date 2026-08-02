@@ -4,7 +4,7 @@ import { ContextSentence } from '../components/ContextSentence';
 import { stripMarkers } from '../lib/markup';
 import { useCollectionStore } from '../store/collectionContext';
 import { useVocabStore } from '../store/vocabContext';
-import { createEmptyCollectionDraft, targetWordOf, type CollectionDraft } from '../types';
+import { createEmptyCollectionDraft, displayTitleOf, type CollectionDraft } from '../types';
 
 interface Props {
   mode: 'create' | 'edit';
@@ -32,7 +32,11 @@ export function CollectionFormPage({ mode }: Props) {
     const needle = stripMarkers(keyword.trim()).toLowerCase();
     if (!needle) return entries;
     return entries.filter((entry) =>
-      stripMarkers(`${entry.context}\n${entry.decoding}`).toLowerCase().includes(needle),
+      stripMarkers(
+        [entry.title, entry.context, ...entry.decodings.map((item) => item.text)].join('\n'),
+      )
+        .toLowerCase()
+        .includes(needle),
     );
   }, [entries, keyword]);
 
@@ -167,11 +171,10 @@ export function CollectionFormPage({ mode }: Props) {
                         onChange={() => toggle(entry.id)}
                       />
                       <span className="pick-body">
-                        <span className="word">{targetWordOf(entry)}</span>
+                        <span className="word">{displayTitleOf(entry)}</span>
                         <ContextSentence
                           text={entry.context}
-                          start={entry.targetStart}
-                          end={entry.targetEnd}
+                          targets={entry.targets}
                           className="mini"
                         />
                       </span>

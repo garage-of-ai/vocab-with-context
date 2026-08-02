@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { CloudError, fetchCloudData, loadCloudToken, saveCloudToken, type CloudData } from '../lib/cloud';
+import {
+  CloudError,
+  fetchCloudData,
+  loadCloudToken,
+  saveCloudToken,
+  LOCAL_DEV_TOKEN,
+  type CloudData,
+} from '../lib/cloud';
 import { CloudDataProvider } from './CloudDataProvider';
 
 type Status = 'checking' | 'locked' | 'loading' | 'ready';
@@ -81,6 +88,13 @@ export function CloudGate({ children }: { children: ReactNode }) {
           </button>
         </form>
         {error && <p className="error-text">{error}</p>}
+        {import.meta.env.DEV && (
+          <p className="sub">
+            <button type="button" className="btn ghost" onClick={() => void tryLogin(LOCAL_DEV_TOKEN)}>
+              Bỏ qua, dùng dữ liệu local (chỉ dev)
+            </button>
+          </p>
+        )}
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
+import { useId } from 'react';
 import { ConfirmButton } from '../../components/ConfirmButton';
-import type { VocabDraft } from '../../types';
+import { CATEGORY_LABELS, CATEGORY_ORDER, type VocabDraft } from '../../types';
 
 interface Props {
   draft: VocabDraft;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function StepContextInput({ draft, onPatch, onContextChange, onNext, onCancel, cancelLabel }: Props) {
+  const groupName = useId();
   const ready = draft.context.trim().length > 0;
 
   return (
@@ -29,6 +31,25 @@ export function StepContextInput({ draft, onPatch, onContextChange, onNext, onCa
           onChange={(event) => onContextChange(event.target.value)}
         />
       </label>
+
+      <div className="field">
+        <span className="lbl">Phân loại</span>
+        <span className="hint">Để “Chung” nếu không muốn phân loại — khi đó thẻ từ vựng không hiện badge.</span>
+        <div className="radio-row">
+          {CATEGORY_ORDER.map((value) => (
+            <span key={value}>
+              <input
+                type="radio"
+                id={`${groupName}-${value}`}
+                name={groupName}
+                checked={draft.category === value}
+                onChange={() => onPatch({ category: value })}
+              />
+              <label htmlFor={`${groupName}-${value}`}>{CATEGORY_LABELS[value]}</label>
+            </span>
+          ))}
+        </div>
+      </div>
 
       <label className="field">
         <span className="lbl">

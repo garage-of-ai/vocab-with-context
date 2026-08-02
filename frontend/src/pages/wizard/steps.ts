@@ -1,4 +1,3 @@
-import { isValidRange } from '../../lib/selection';
 import type { VocabDraft } from '../../types';
 
 export type StepId = 'step-1' | 'step-2' | 'step-3' | 'step-4' | 'step-5' | 'review';
@@ -29,11 +28,16 @@ export function stepIndexOf(id: StepId): number {
 
 /**
  * Chỉ số bước xa nhất người dùng được phép tới với dữ liệu hiện có.
- * Bước 4, 5 không bắt buộc nhập nên chỉ chặn tới hết bước 3.
+ * Chỉ ngữ cảnh và từ mục tiêu là bắt buộc — giải mã (bước 3) và bước 4, 5
+ * đều có thể bỏ trống.
  */
 export function furthestReachableIndex(draft: VocabDraft): number {
   if (!draft.context.trim()) return 0;
-  if (!isValidRange(draft.context, draft.targetStart, draft.targetEnd)) return 1;
-  if (!draft.decoding.trim()) return 2;
+  if (draft.targets.length === 0) return 1;
   return WIZARD_STEPS.length - 1;
+}
+
+/** Đủ điều kiện lưu chưa — dùng cho nút "Lưu nhanh" ở mọi bước. */
+export function canSaveDraft(draft: VocabDraft): boolean {
+  return draft.context.trim().length > 0 && draft.targets.length > 0;
 }

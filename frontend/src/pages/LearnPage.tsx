@@ -37,7 +37,10 @@ export function LearnPage() {
   return (
     <main className="wrap">
       <h1>Học</h1>
-      <p className="sub">Mỗi thẻ chỉ hiện ngữ cảnh gốc. Bấm từng nút để lật mở phần bạn muốn xem.</p>
+      <p className="sub">
+        Mỗi thẻ chỉ hiện ngữ cảnh gốc. Bấm từng nút để lật mở phần bạn muốn xem, và bấm nút đánh dấu
+        để ghi lại những từ khó nhớ.
+      </p>
 
       <VocabList entries={entries} />
     </main>

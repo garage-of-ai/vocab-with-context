@@ -1,11 +1,13 @@
 import { newId } from '../lib/id';
-import type { DifficultyLabel, VocabEntry } from '../types';
+import type { DifficultyLabel, VocabCategory, VocabEntry } from '../types';
 
 interface SampleInput {
   context: string;
-  word: string;
+  /** Các cụm cần bôi đậm, tìm theo thứ tự xuất hiện trong `context`. */
+  words: string[];
   source: string;
-  decoding: string;
+  category: VocabCategory;
+  decodings: string[];
   synonyms: string[];
   alternatives: { sentence: string; label: DifficultyLabel }[];
 }
@@ -13,10 +15,13 @@ interface SampleInput {
 const SAMPLES: SampleInput[] = [
   {
     context: 'The old bridge was starting to crumble after decades of neglect.',
-    word: 'crumble',
+    words: ['crumble'],
     source: 'BBC Learning English',
-    decoding:
+    category: 'action',
+    decodings: [
       'vỡ vụn ra thành từng mảnh nhỏ\n→ ở đây nhấn vào ý **cũ kỹ và xuống cấp dần theo thời gian**, không phải vỡ vì bị đập',
+      'nghĩa bóng: **niềm tin, tổ chức, kế hoạch** dần sụp đổ',
+    ],
     synonyms: ['break apart', 'fall to pieces', 'decay'],
     alternatives: [
       { sentence: 'The cookie **crumbled** in my hand.', label: 'easier' },
@@ -30,9 +35,10 @@ const SAMPLES: SampleInput[] = [
   },
   {
     context: 'The stream meanders gently through the meadow before reaching the lake.',
-    word: 'meanders',
+    words: ['meanders', 'gently'],
     source: '',
-    decoding: 'uốn lượn quanh co, chảy hoặc đi theo đường vòng vèo chứ không thẳng',
+    category: 'action',
+    decodings: ['uốn lượn quanh co, chảy hoặc đi theo đường vòng vèo chứ không thẳng'],
     synonyms: [],
     alternatives: [
       { sentence: 'The river **meanders** slowly.', label: 'easier' },
@@ -41,9 +47,10 @@ const SAMPLES: SampleInput[] = [
   },
   {
     context: 'Winter leaves the branches dry and brittle, snapping at the slightest touch.',
-    word: 'brittle',
+    words: ['brittle'],
     source: '',
-    decoding: 'giòn, dễ gãy vụn khi bị tác động — thường vì khô hoặc thiếu độ dẻo',
+    category: 'attribute',
+    decodings: ['giòn, dễ gãy vụn khi bị tác động — thường vì khô hoặc thiếu độ dẻo'],
     synonyms: [],
     alternatives: [],
   },
@@ -54,17 +61,27 @@ export function makeSampleEntries(): VocabEntry[] {
   const now = Date.now();
 
   return SAMPLES.map((sample, index) => {
-    const start = sample.context.indexOf(sample.word);
     const createdAt = new Date(now - index * 60_000).toISOString();
+
+    let searchFrom = 0;
+    const targets = sample.words.flatMap((word) => {
+      const start = sample.context.indexOf(word, searchFrom);
+      if (start === -1) return [];
+      searchFrom = start + word.length;
+      return [{ start, end: start + word.length }];
+    });
+
     return {
       id: newId(),
       context: sample.context,
       source: sample.source,
-      targetStart: start,
-      targetEnd: start + sample.word.length,
-      decoding: sample.decoding,
+      category: sample.category,
+      targets,
+      title: sample.words.join(' '),
+      decodings: sample.decodings.map((text) => ({ id: newId(), text })),
       synonyms: sample.synonyms,
-      alternatives: sample.alternatives.map((item) => ({ ...item, id: newId() })),
+      alternatives: sample.alternatives.map((item) => ({ id: newId(), ...item })),
+      mark: 'none' as const,
       createdAt,
       updatedAt: createdAt,
     };

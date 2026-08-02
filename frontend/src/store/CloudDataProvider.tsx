@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CloudError, saveCloudData } from '../lib/cloud';
 import { newId } from '../lib/id';
-import type { Collection, CollectionDraft, VocabDraft, VocabEntry } from '../types';
+import { nextMark, type Collection, type CollectionDraft, type VocabDraft, type VocabEntry } from '../types';
 import { CollectionContext, type CollectionStore } from './collectionContext';
 import { VocabContext, type VocabStore } from './vocabContext';
 
@@ -58,7 +58,7 @@ export function CloudDataProvider({
   const addEntry = useCallback(
     (draft: VocabDraft): VocabEntry => {
       const now = new Date().toISOString();
-      const entry: VocabEntry = { ...draft, id: newId(), createdAt: now, updatedAt: now };
+      const entry: VocabEntry = { ...draft, id: newId(), mark: 'none', createdAt: now, updatedAt: now };
       persist({ ...stateRef.current, entries: [entry, ...stateRef.current.entries] });
       return entry;
     },
@@ -72,6 +72,19 @@ export function CloudDataProvider({
         ...stateRef.current,
         entries: stateRef.current.entries.map((entry) =>
           entry.id === id ? { ...entry, ...draft, updatedAt: now } : entry,
+        ),
+      });
+    },
+    [persist],
+  );
+
+  const cycleMark = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      persist({
+        ...stateRef.current,
+        entries: stateRef.current.entries.map((entry) =>
+          entry.id === id ? { ...entry, mark: nextMark(entry.mark), updatedAt: now } : entry,
         ),
       });
     },
@@ -187,11 +200,12 @@ export function CloudDataProvider({
       entries: state.entries,
       addEntry,
       updateEntry,
+      cycleMark,
       removeEntry,
       getEntry,
       replaceAll: replaceAllEntries,
     }),
-    [state.entries, addEntry, updateEntry, removeEntry, getEntry, replaceAllEntries],
+    [state.entries, addEntry, updateEntry, cycleMark, removeEntry, getEntry, replaceAllEntries],
   );
 
   const collectionStore = useMemo<CollectionStore>(

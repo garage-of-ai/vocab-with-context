@@ -415,14 +415,17 @@ mark.target {
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* Chỉ in đậm cho đủ rõ — không gạch chân, không viền, không nền. */
 .rich-text strong {
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 2px 0 var(--ink);
-  padding: 0 3px;
 }
 .rich-text.spaced {
   margin-top: 8px;
+}
+/* Thẻ giải mã thứ hai trở đi: một vạch ngăn mảnh cho dễ tách ý. */
+.rich-text.decoding-card {
+  border-top: 2px dashed var(--ink);
+  padding-top: 10px;
 }
 .markup-hint {
   display: block;
@@ -485,6 +488,107 @@ mark.target {
 }
 .badge.equal {
   background: var(--sky);
+}
+/* Badge phân loại từ vựng — "chung" không hiện nên không cần màu. */
+.badge.cat-object {
+  background: var(--sky);
+}
+.badge.cat-attribute {
+  background: var(--moss);
+}
+.badge.cat-sub-attribute {
+  background: var(--sage);
+}
+.badge.cat-action {
+  background: var(--sun);
+}
+.badge.cat-idiom {
+  background: var(--lilac);
+}
+
+/* ---------- Nút đánh dấu khó nhớ (bấm trong lúc học) ----------
+   Nút tròn chỉ có icon, nằm sát mép phải head thẻ từ vựng — mép phải là
+   điểm neo cố định nên nút không xê dịch giữa các thẻ. */
+.mark-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.05s linear, box-shadow 0.05s linear;
+}
+.mark-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.mark-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.mark-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.mark-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.mark-btn.mark-none {
+  background: #fff;
+  color: #93a09a;
+}
+.mark-btn.mark-need {
+  background: var(--sun);
+  color: var(--ink);
+}
+.mark-btn.mark-hard {
+  background: #e8705a;
+  color: var(--ink);
+}
+
+/* ---------- Phân trang ---------- */
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.pager .count {
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  padding: 3px 10px;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+/* ---------- Nút lưu nhanh trong wizard ---------- */
+.quick-save {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  background: var(--sage);
+  padding: 10px 14px;
+  margin-bottom: 24px;
+}
+.quick-save .hint-inline {
+  margin: 0;
+}
+
+/* Thẻ vừa sửa xong: nhấp nháy một nhịp cho dễ định vị khi quay lại danh sách. */
+.vocab-card.just-edited {
+  outline: 4px solid var(--sage-deep);
+  outline-offset: 4px;
 }
 
 /* ---------- Radio dạng nút ---------- */

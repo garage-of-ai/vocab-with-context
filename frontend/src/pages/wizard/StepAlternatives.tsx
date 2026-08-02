@@ -6,7 +6,7 @@ import { newId } from '../../lib/id';
 import {
   DIFFICULTY_LABELS,
   DIFFICULTY_ORDER,
-  targetWordOf,
+  displayTitleOf,
   type DifficultyLabel,
   type VocabDraft,
 } from '../../types';
@@ -30,7 +30,7 @@ export function StepAlternatives({ draft, onPatch, onNext, onBack }: Props) {
   const [label, setLabel] = useState<DifficultyLabel>('easier');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const targetWord = targetWordOf(draft);
+  const targetWord = displayTitleOf(draft);
   const canSubmit = sentence.trim().length > 0;
 
   function resetForm() {

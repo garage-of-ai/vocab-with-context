@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   alternativesByLabel,
-  targetWordOf,
+  CATEGORY_LABELS,
+  displayTitleOf,
+  hasDecoding,
   type DifficultyLabel,
   type VocabEntry,
 } from '../types';
 import { CollectionPicker } from './CollectionPicker';
 import { ConfirmButton } from './ConfirmButton';
 import { ContextSentence } from './ContextSentence';
+import { MarkButton } from './MarkButton';
 import { RichText } from './RichText';
 
 type RevealKey = 'decoding' | 'synonyms' | DifficultyLabel;
@@ -31,25 +34,39 @@ interface VocabCardProps {
   entry: VocabEntry;
   index: number;
   onDelete: (id: string) => void;
+  /** Bấm để đổi mức đánh dấu khó nhớ (none → cần nhớ → khó nhớ → none). */
+  onCycleMark: (id: string) => void;
+  /** Đường dẫn quay lại sau khi sửa xong, kèm neo tới đúng thẻ này. */
+  backTo: string;
   /** Ở trong một bộ sưu tập thì thay nút xoá bằng nút gỡ khỏi bộ sưu tập đó. */
   onRemoveFromCollection?: (id: string) => void;
 }
 
-export function VocabCard({ entry, index, onDelete, onRemoveFromCollection }: VocabCardProps) {
+export function VocabCard({
+  entry,
+  index,
+  onDelete,
+  onCycleMark,
+  backTo,
+  onRemoveFromCollection,
+}: VocabCardProps) {
   const [revealed, setRevealed] = useState<Set<RevealKey>>(() => new Set());
 
-  const targetWord = targetWordOf(entry);
+  const title = displayTitleOf(entry);
+  const decodings = entry.decodings.filter((item) => item.text.trim().length > 0);
   const equal = alternativesByLabel(entry, 'equal');
   const easier = alternativesByLabel(entry, 'easier');
   const harder = alternativesByLabel(entry, 'harder');
 
   const availability: Record<RevealKey, boolean> = {
-    decoding: entry.decoding.trim().length > 0,
+    decoding: hasDecoding(entry),
     synonyms: entry.synonyms.length > 0,
     equal: equal.length > 0,
     easier: easier.length > 0,
     harder: harder.length > 0,
   };
+
+  const editTo = `/vocab/${entry.id}/edit/step-1?back=${encodeURIComponent(backTo)}`;
 
   function toggle(key: RevealKey) {
     setRevealed((prev) => {
@@ -61,14 +78,17 @@ export function VocabCard({ entry, index, onDelete, onRemoveFromCollection }: Vo
   }
 
   return (
-    <article className="vocab-card">
+    <article className="vocab-card" id={`e-${entry.id}`}>
       <div className="head">
         <span className="idx">#{index}</span>
-        <span className="word">{targetWord}</span>
+        <span className="word">{title}</span>
+        {entry.category !== 'general' && (
+          <span className={`badge cat-${entry.category}`}>{CATEGORY_LABELS[entry.category]}</span>
+        )}
         {entry.source && <span className="src">— {entry.source}</span>}
         <div className="spacer" />
         <CollectionPicker entryId={entry.id} />
-        <Link className="btn sm ghost" to={`/vocab/${entry.id}/edit/step-1`}>
+        <Link className="btn sm ghost" to={editTo}>
           Sửa
         </Link>
         {onRemoveFromCollection ? (
@@ -85,10 +105,11 @@ export function VocabCard({ entry, index, onDelete, onRemoveFromCollection }: Vo
             onConfirm={() => onDelete(entry.id)}
           />
         )}
+        <MarkButton mark={entry.mark} onCycle={() => onCycleMark(entry.id)} />
       </div>
 
       <div className="body">
-        <ContextSentence text={entry.context} start={entry.targetStart} end={entry.targetEnd} />
+        <ContextSentence text={entry.context} targets={entry.targets} />
 
         <div className="reveal-row">
           {REVEAL_BUTTONS.map((button) => {
@@ -111,8 +132,16 @@ export function VocabCard({ entry, index, onDelete, onRemoveFromCollection }: Vo
 
         {revealed.has('decoding') && (
           <div className="panel meaning">
-            <div className="panel-title">Giải mã</div>
-            <RichText text={entry.decoding} />
+            <div className="panel-title">
+              Giải mã{decodings.length > 1 ? ` (${decodings.length} thẻ)` : ''}
+            </div>
+            {decodings.map((item, position) => (
+              <RichText
+                key={item.id}
+                text={item.text}
+                className={position > 0 ? 'spaced decoding-card' : ''}
+              />
+            ))}
           </div>
         )}
 

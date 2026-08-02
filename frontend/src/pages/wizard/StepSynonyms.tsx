@@ -1,5 +1,5 @@
 import { TagInput } from '../../components/TagInput';
-import { targetWordOf, type VocabDraft } from '../../types';
+import { displayTitleOf, type VocabDraft } from '../../types';
 
 interface Props {
   draft: VocabDraft;
@@ -15,7 +15,7 @@ export function StepSynonyms({ draft, onPatch, onNext, onBack }: Props) {
         <span className="num">4</span> Từ thay thế
       </h2>
       <p className="sub tight">
-        Những từ gần tương đương với <strong>{targetWordOf(draft)}</strong> mà bạn <em>đã hiểu từ
+        Những từ gần tương đương với <strong>{displayTitleOf(draft)}</strong> mà bạn <em>đã hiểu từ
         trước</em> — đây là chiếc cầu nối tới từ mới.
       </p>
 

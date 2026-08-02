@@ -1,17 +1,9 @@
-# Nơi đặt file dữ liệu
+# Thư mục public
 
-Đặt file sao lưu đã xuất từ trang **Dữ liệu** (`/data`) vào đây, đổi tên thành:
+Mọi thứ trong `public/` được sao chép nguyên vẹn sang `dist/` khi build.
 
-```
-vocab-data.json
-```
+Trước đây app tự nạp `vocab-data.json` đặt ở đây khi bộ nhớ trình duyệt còn
+trắng. Cơ chế đó **không còn nữa**: dữ liệu thật sống trên cloud (Vercel Blob,
+xem `api/data.ts`), nên máy nào đăng nhập đúng mật khẩu cũng thấy cùng một kho.
 
-Mỗi lần mở app, nếu bộ nhớ trình duyệt còn trắng — máy mới, port mới, hoặc
-vừa xoá dữ liệu trình duyệt — app sẽ tự đọc file này lên.
-
-Nếu trình duyệt **đã có** dữ liệu thì app bỏ qua file, để một bản sao cũ không
-ghi đè việc bạn đang làm.
-
-Với bản build (`npm run build`), file tương ứng nằm ở `dist/vocab-data.json`.
-Mọi thứ trong `public/` đều được sao chép nguyên vẹn sang `dist/` khi build,
-nên đặt ở đây là cả hai chế độ đều dùng được.
+Muốn nạp một file sao lưu thì vào trang **Dữ liệu** (`/data`) → *Nhập từ file*.

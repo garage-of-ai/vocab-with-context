@@ -80,3 +80,43 @@ export function isValidRange(text: string, start: number, end: number): boolean 
     end <= text.length
   );
 }
+
+/**
+ * Sắp xếp các vùng theo vị trí, bỏ vùng không hợp lệ và gộp những vùng
+ * chồng/dính nhau — để danh sách vùng bôi đậm luôn ở dạng chuẩn, dựng lại
+ * tiêu đề tự động thế nào cũng ra cùng một kết quả.
+ */
+export function normalizeRanges(text: string, ranges: TextRange[]): TextRange[] {
+  const valid = ranges
+    .filter((range) => isValidRange(text, range.start, range.end))
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const merged: TextRange[] = [];
+  for (const range of valid) {
+    const last = merged[merged.length - 1];
+    if (last && range.start <= last.end) {
+      last.end = Math.max(last.end, range.end);
+    } else {
+      merged.push({ ...range });
+    }
+  }
+  return merged;
+}
+
+export function rangeIndexAt(ranges: TextRange[], index: number): number {
+  return ranges.findIndex((range) => index >= range.start && index < range.end);
+}
+
+/**
+ * Thêm một vùng vào danh sách; nếu vùng mới nằm gọn trong một vùng đã có thì
+ * hiểu là người dùng bấm lại để bỏ đánh dấu vùng đó.
+ */
+export function toggleRange(text: string, ranges: TextRange[], range: TextRange): TextRange[] {
+  const covering = ranges.findIndex(
+    (item) => range.start >= item.start && range.end <= item.end,
+  );
+  if (covering !== -1) {
+    return ranges.filter((_, index) => index !== covering);
+  }
+  return normalizeRanges(text, [...ranges, range]);
+}

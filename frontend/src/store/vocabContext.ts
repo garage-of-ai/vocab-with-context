@@ -6,6 +6,8 @@ export interface VocabStore {
   /** Từ vựng mới nhất đứng đầu. */
   addEntry: (draft: VocabDraft) => VocabEntry;
   updateEntry: (id: string, draft: VocabDraft) => void;
+  /** Đổi mức đánh dấu khó nhớ: none → cần nhớ → khó nhớ → none. */
+  cycleMark: (id: string) => void;
   removeEntry: (id: string) => void;
   getEntry: (id: string) => VocabEntry | undefined;
   replaceAll: (entries: VocabEntry[]) => void;

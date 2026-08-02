@@ -8,9 +8,10 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
+    "convert": "esbuild scripts/convert-data.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/convert-data.mjs --log-level=warning && node node_modules/.tmp/convert-data.mjs",
     "test": "npm run test:logic && npm run test:smoke",
     "test:logic": "esbuild scripts/logic-check.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/logic-check.mjs --log-level=warning && node node_modules/.tmp/logic-check.mjs",
-    "test:smoke": "esbuild scripts/smoke-check.tsx --bundle --platform=node --format=esm --jsx=automatic --external:jsdom --outfile=node_modules/.tmp/smoke-check.mjs --log-level=warning && node node_modules/.tmp/smoke-check.mjs"
+    "test:smoke": "esbuild scripts/smoke-check.tsx --bundle --platform=node --format=esm --jsx=automatic --external:jsdom --define:import.meta.env.DEV=false --outfile=node_modules/.tmp/smoke-check.mjs --log-level=warning && node node_modules/.tmp/smoke-check.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^0.27.0",

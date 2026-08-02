@@ -1,10 +1,15 @@
 import { isRecord, parseCollectionList, parseEntryList } from '../storage/schema';
 import type { Collection, VocabEntry } from '../types';
 
-/** Tên file mặc định — đặt cạnh `index.html` là app tự nạp khi máy mới. */
-export const DATA_FILE_NAME = 'vocab-data.json';
+/** Tên file mặc định khi xuất/nhập thủ công. */
+export const DATA_FILE_NAME = 'vocab-data-v2.json';
 
-export const DATA_FILE_VERSION = 1;
+/**
+ * v2: từ vựng có `targets` (nhiều vùng bôi đậm), `title`, `category`,
+ * `decodings` (nhiều thẻ) và `mark`. File v1 vẫn đọc được — `parseEntry`
+ * trong storage/schema.ts tự nâng cấp lên v2.
+ */
+export const DATA_FILE_VERSION = 2;
 
 export interface AppData {
   version: number;
@@ -45,7 +50,8 @@ export function parseAppData(raw: unknown): AppData | null {
   const knownIds = new Set(entries.map((entry) => entry.id));
 
   return {
-    version: typeof raw.version === 'number' ? raw.version : DATA_FILE_VERSION,
+    // Luôn là v2: `parseEntryList` đã nâng cấp mọi bản ghi cũ lên định dạng mới.
+    version: DATA_FILE_VERSION,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
     entries,
     collections: parseCollectionList(raw.collections, knownIds),

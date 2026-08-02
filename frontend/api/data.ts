@@ -6,8 +6,13 @@ import { list, put } from '@vercel/blob';
  * cùng định dạng AppData mà frontend đã dùng cho export/import file.
  * SYNC_TOKEN đặt trong Vercel Env Variables — vì app chỉ có một người dùng
  * nên dùng một mật khẩu chung thay vì hệ thống đăng nhập.
+ *
+ * Blob của bản v2 nằm ở tên file riêng: dữ liệu v2 (targets/decodings/mark)
+ * không đọc được bằng code v1, nên nếu dùng chung `vocab-data.json` thì một
+ * bản deploy cũ còn mở trong tab nào đó có thể ghi đè mất dữ liệu mới.
+ * `vocab-data.json` cũ được giữ nguyên như một bản sao lưu.
  */
-const BLOB_PATHNAME = 'vocab-data.json';
+const BLOB_PATHNAME = 'vocab-data-v2.json';
 
 function isAuthorized(req: VercelRequest): boolean {
   const token = process.env.SYNC_TOKEN;
